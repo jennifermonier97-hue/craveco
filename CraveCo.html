@@ -1,0 +1,407 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#1B3A2D;min-height:100vh}
+input,button{font-family:Georgia,serif}
+.chip{padding:7px 14px;border-radius:22px;border:1.5px solid #B8CEC5;background:transparent;color:#7A9485;font-size:13px;cursor:pointer;transition:all 0.12s;display:inline-block;margin:4px}
+.chip.on{background:#1B3A2D;border-color:#1B3A2D;color:#fff;font-weight:700}
+.hbtn{padding:6px 12px;border-radius:20px;border:1.5px solid #F5C6C6;background:transparent;color:#C47070;font-size:12px;cursor:pointer;margin:3px;transition:all 0.12s}
+.hbtn.on{background:#FFEBEB;border-color:#D94F4F;color:#D94F4F;font-weight:700}
+.pbtn{padding:11px 4px;border-radius:12px;border:1.5px solid #B8CEC5;background:transparent;color:#7A9485;cursor:pointer;text-align:center;transition:all 0.12s;flex:1}
+.pbtn.on{background:#1B3A2D;border-color:#1B3A2D;color:#fff}
+.prim{width:100%;padding:14px 0;border-radius:14px;border:none;background:#1B3A2D;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.outline{width:100%;padding:13px 0;border-radius:14px;border:1.5px solid #1B3A2D;background:transparent;color:#1B3A2D;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,0.06)}
+.tag{display:inline-flex;background:#E6F4ED;color:#1B5E3A;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;margin:2px}
+.tagy{display:inline-flex;background:#FEF9EC;color:#8A6A00;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;margin:2px}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.lbl{font-size:11px;color:#7A9485;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px}
+.lbody{background:#F4F1EA;padding:22px 20px;border-radius:22px 22px 0 0}
+.dh{background:#1B3A2D;padding:44px 20px 22px}
+.bk{background:none;border:none;color:#6FCF97;font-size:13px;cursor:pointer;padding:0;margin-bottom:14px}
+</style>
+
+<div id="root"></div>
+
+<script>
+const BIN_KEY="$2a$10$abc123placeholder";
+const API="https://api.jsonbin.io/v3";
+
+const RESTS=[
+{id:1,name:"Veracruz All Natural",t:"Food Truck",e:"🌮",c:"Mexican",p:"$",a:"East Austin",v:["Lively","Outdoor"],d:["Vegan ok","Nut-free"],r:4.9,rv:8200,w:"~5m",cr:"Moderate",h:"Mon-Fri 7am-3pm",n:"Best breakfast tacos in Austin. Migas taco is iconic.",ph:"(512) 981-1760",ad:"1704 E Cesar Chavez St",resy:false},
+{id:2,name:"Uchiko",t:"Restaurant",e:"🍱",c:"Japanese",p:"$$$",a:"Rosedale",v:["Aesthetic","Cozy"],d:["Gluten-Free","Vegetarian"],r:4.8,rv:5600,w:"~20m",cr:"Busy",h:"Daily 5-10pm",n:"Chef Paul Qui's Japanese farmhouse. Reserve ahead.",ph:"(512) 916-4808",ad:"4200 N Lamar Blvd",resy:true},
+{id:3,name:"Comedor",t:"Restaurant",e:"🌯",c:"Mexican",p:"$$$",a:"Downtown",v:["Upscale","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.7,rv:3100,w:"~20m",cr:"Busy",h:"Mon-Fri 11am-10pm",n:"Contemporary Mexican in a stunning open-air atrium.",ph:"(512) 499-0977",ad:"501 Colorado St",resy:true},
+{id:4,name:"Franklin Barbecue",t:"Restaurant",e:"🔥",c:"BBQ",p:"$$",a:"East Austin",v:["Lively","Outdoor"],d:[],r:4.7,rv:7002,w:"~60m",cr:"Very Busy",h:"Tue-Sun 11am-3pm",n:"Most famous BBQ in the world. Arrive very early.",ph:"(512) 653-1187",ad:"900 E 11th St",resy:false},
+{id:5,name:"Terry Black's BBQ",t:"Restaurant",e:"🥩",c:"BBQ",p:"$$",a:"South Austin",v:["Lively","Outdoor"],d:[],r:4.7,rv:24069,w:"~10m",cr:"Moderate",h:"Daily 10:30am-9:30pm",n:"No insane lines, still world-class brisket.",ph:"(512) 394-5899",ad:"1003 Barton Springs Rd",resy:false},
+{id:6,name:"Aba Austin",t:"Restaurant",e:"🫒",c:"Mediterranean",p:"$$$",a:"SoCo",v:["Aesthetic","Cozy"],d:["Vegan ok","Gluten-Free","Vegetarian"],r:4.7,rv:7172,w:"~20m",cr:"Busy",h:"Daily 11am-10pm",n:"The garlic hummus is life-changing.",ph:"(737) 273-0199",ad:"1011 S Congress Ave",resy:true},
+{id:7,name:"Taqueria De Diez",t:"Restaurant",e:"🥷",c:"Mexican",p:"$$",a:"Downtown",v:["Lively","Cozy"],d:["Vegetarian"],r:4.8,rv:1719,w:"~10m",cr:"Moderate",h:"Daily 11:30am-1am",n:"A taco speakeasy - walk through the bar to find it.",ph:"(512) 633-4829",ad:"206 Trinity St",resy:false},
+{id:8,name:"Ember Kitchen",t:"Restaurant",e:"🔥",c:"Latin Fusion",p:"$$$",a:"West Austin",v:["Aesthetic","Upscale"],d:["Gluten-Free"],r:4.8,rv:2318,w:"~20m",cr:"Busy",h:"Daily 5-11pm",n:"Fire-driven Latin. Short rib with polenta is unforgettable.",ph:"(512) 291-6846",ad:"800 W Cesar Chavez St",resy:true},
+{id:9,name:"Craft Omakase",t:"Restaurant",e:"🍣",c:"Japanese",p:"$$$$",a:"North Lamar",v:["Aesthetic","Romantic"],d:["Gluten-Free"],r:5.0,rv:439,w:"Reserve",cr:"Intimate",h:"Daily 5:30-11pm",n:"Perfect 5.0 rating. Most special dinner in Austin.",ph:"(512) 887-8889",ad:"4400 N Lamar Blvd #102",resy:true},
+{id:10,name:"The Vegan Nom",t:"Food Truck",e:"🌱",c:"Vegan",p:"$",a:"East Austin",v:["Outdoor","Lively"],d:["Vegan ok","Nut-free","Gluten-Free","Vegetarian"],r:4.7,rv:1266,w:"~5m",cr:"Moderate",h:"Daily 8am-10pm",n:"Best vegan tacos in Austin, hands down.",ph:"(512) 497-3147",ad:"2324 E Cesar Chavez St",resy:false},
+{id:11,name:"Kemuri Tatsu-ya",t:"Restaurant",e:"🏮",c:"Japanese-BBQ",p:"$$",a:"East Austin",v:["Aesthetic","Lively"],d:["Vegetarian"],r:4.7,rv:2900,w:"~30m",cr:"Busy",h:"Daily 5-11pm",n:"Japanese izakaya meets Texas BBQ. One-of-a-kind.",ph:"(512) 436-8896",ad:"2713 E 2nd St",resy:false},
+{id:12,name:"Nixta Taqueria",t:"Restaurant",e:"🫔",c:"Mexican",p:"$$",a:"East Austin",v:["Aesthetic","Cozy"],d:["Vegetarian","Vegan ok"],r:4.8,rv:1500,w:"~15m",cr:"Moderate",h:"Tue-Sun 5-10pm",n:"Michelin-recognized. Handmade tortillas, creative fillings.",ph:"(512) 551-5820",ad:"2512 E 12th St",resy:true},
+{id:13,name:"Tikka House",t:"Restaurant",e:"🍛",c:"Indian",p:"$$",a:"South Lamar",v:["Cozy","Aesthetic"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.8,rv:1665,w:"~10m",cr:"Moderate",h:"Daily 11am-10pm",n:"Best butter chicken in Austin. Lemon rice is incredible.",ph:"(512) 797-4439",ad:"2026 S Lamar Blvd",resy:false},
+{id:14,name:"Odd Duck",t:"Restaurant",e:"🦆",c:"American",p:"$$$",a:"South Lamar",v:["Aesthetic","Cozy"],d:["Vegetarian","Gluten-Free"],r:4.6,rv:3400,w:"~25m",cr:"Busy",h:"Mon-Thu 5-10pm, Fri-Sun 10am-10pm",n:"Farm-to-table small plates. Menu changes seasonally.",ph:"(512) 433-6521",ad:"1201 S Lamar Blvd",resy:true},
+{id:15,name:"Hestia",t:"Restaurant",e:"🌿",c:"American",p:"$$$$",a:"Downtown",v:["Romantic","Upscale"],d:["Gluten-Free","Vegetarian"],r:4.5,rv:951,w:"Reserve",cr:"Intimate",h:"Tue-Sun 5:30-10pm",n:"Michelin Star. Everything cooked over open wood fire.",ph:"(512) 333-0737",ad:"607 W 3rd St #105",resy:true},
+{id:16,name:"Red Ash",t:"Restaurant",e:"🍝",c:"Italian",p:"$$$",a:"Downtown",v:["Romantic","Upscale"],d:["Gluten-Free"],r:4.7,rv:2348,w:"~15m",cr:"Busy",h:"Daily 5-10pm",n:"Fire-kissed Italian in a sleek downtown tower.",ph:"(512) 379-2906",ad:"303 Colorado St",resy:true},
+{id:17,name:"Fonda San Miguel",t:"Restaurant",e:"🏛️",c:"Mexican",p:"$$$",a:"North Loop",v:["Romantic","Upscale"],d:["Vegetarian"],r:4.6,rv:3618,w:"~20m",cr:"Moderate",h:"Mon-Sat 4:30-9:30pm",n:"Austin institution in a hacienda. Duck enchiladas are iconic.",ph:"(512) 459-4121",ad:"2330 W North Loop Blvd",resy:true},
+{id:18,name:"Suerte",t:"Restaurant",e:"🌮",c:"Mexican",p:"$$$",a:"East 6th",v:["Aesthetic","Upscale"],d:["Vegetarian","Gluten-Free"],r:4.6,rv:3042,w:"~20m",cr:"Busy",h:"Mon-Fri 5-11pm, Sat-Sun 11am-11pm",n:"Upscale East 6th Mexican. Incredible tequila selection.",ph:"(512) 522-3031",ad:"1800 E 6th St",resy:true},
+{id:19,name:"Launderette",t:"Restaurant",e:"🫙",c:"American",p:"$$$",a:"East Austin",v:["Romantic","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.6,rv:2184,w:"~20m",cr:"Moderate",h:"Daily 11am-2pm & 5-10pm",n:"Wood-fired octopus in a gorgeous converted laundromat.",ph:"(512) 382-1599",ad:"2115 Holly St",resy:true},
+{id:20,name:"BOA Steakhouse",t:"Restaurant",e:"🥩",c:"Steakhouse",p:"$$$$",a:"Downtown",v:["Upscale","Romantic"],d:["Gluten-Free"],r:4.8,rv:1269,w:"~20m",cr:"Busy",h:"Daily 5-11pm",n:"Upscale steakhouse with LA vibe but Texas warmth.",ph:"(512) 651-0700",ad:"300 W 6th St",resy:true},
+{id:21,name:"Loro Asian Smokehouse",t:"Restaurant",e:"🍖",c:"Asian-BBQ",p:"$$",a:"South Lamar",v:["Lively","Outdoor"],d:["Vegetarian"],r:4.5,rv:5536,w:"~20m",cr:"Busy",h:"Daily 11am-10pm",n:"Tyson Cole + Aaron Franklin collab. Brisket fried rice.",ph:"(512) 916-4858",ad:"2115 S Lamar Blvd",resy:false},
+{id:22,name:"Uchi Austin",t:"Restaurant",e:"🍣",c:"Japanese",p:"$$$$",a:"South Lamar",v:["Romantic","Aesthetic"],d:["Gluten-Free","Vegetarian"],r:4.6,rv:3410,w:"~25m",cr:"Busy",h:"Daily 4-10pm",n:"The OG. Where Tyson Cole started it all.",ph:"(512) 916-4808",ad:"801 S Lamar Blvd",resy:true},
+{id:23,name:"Home Slice Pizza",t:"Restaurant",e:"🍕",c:"Italian",p:"$$",a:"SoCo",v:["Lively","Cozy"],d:["Vegetarian"],r:4.7,rv:10817,w:"~15m",cr:"Busy",h:"Daily 11am-11pm",n:"NY-style pizza on South Congress. A mandatory Austin stop.",ph:"(512) 444-7437",ad:"1415 S Congress Ave",resy:false},
+{id:24,name:"Show Me Pizza",t:"Restaurant",e:"🍕",c:"Italian",p:"$",a:"South Austin",v:["Lively","Cozy"],d:["Vegetarian","Gluten-Free"],r:4.7,rv:544,w:"~5m",cr:"Chill",h:"Daily 11am-10pm",n:"Creative Neapolitan pizza. Best GF crust in town.",ph:"(512) 551-2657",ad:"2809 S 1st St",resy:false},
+{id:25,name:"Matt's El Rancho",t:"Restaurant",e:"🌯",c:"Tex-Mex",p:"$$",a:"South Lamar",v:["Lively","Cozy"],d:["Vegetarian","Gluten-Free"],r:4.4,rv:7495,w:"~20m",cr:"Busy",h:"Mon & Wed-Sun 11am-10pm",n:"Austin's ultimate Tex-Mex institution. Bob's Queso is iconic.",ph:"(512) 462-9333",ad:"2613 S Lamar Blvd",resy:false},
+{id:26,name:"Stiles Switch BBQ",t:"Restaurant",e:"🥩",c:"BBQ",p:"$$",a:"North Austin",v:["Lively","Outdoor"],d:[],r:4.6,rv:5668,w:"~5m",cr:"Moderate",h:"Tue-Sun 11am-8:30pm",n:"Great BBQ without the insane lines. Turkey and ribs shine.",ph:"(512) 380-9199",ad:"6610 N Lamar Blvd",resy:false},
+{id:27,name:"la Barbecue",t:"Restaurant",e:"🔥",c:"BBQ",p:"$$",a:"East Austin",v:["Outdoor","Lively"],d:[],r:4.4,rv:3446,w:"~30m",cr:"Busy",h:"Wed-Sun 11am-6pm",n:"Michelin-recognized BBQ. Pork ribs are extraordinary.",ph:"N/A",ad:"2401 E Cesar Chavez St",resy:false},
+{id:28,name:"Leroy and Lewis BBQ",t:"Restaurant",e:"🍖",c:"BBQ",p:"$$",a:"South Austin",v:["Lively","Outdoor"],d:["Vegetarian"],r:4.4,rv:2146,w:"~20m",cr:"Busy",h:"Mon & Wed-Sun 11am-9pm",n:"New-school BBQ. Beef cheek is next-level.",ph:"(512) 945-9882",ad:"5621 Emerald Forest Dr",resy:false},
+{id:29,name:"Elizabeth Street Cafe",t:"Restaurant",e:"🥐",c:"Vietnamese",p:"$$",a:"South Lamar",v:["Aesthetic","Cozy"],d:["Vegetarian","Vegan ok"],r:4.3,rv:2561,w:"~15m",cr:"Moderate",h:"Mon-Fri 11am-10pm, Sat-Sun 8am-10pm",n:"French-Vietnamese fusion. Banh mi and dumplings shine.",ph:"(512) 291-2881",ad:"1501 S 1st St",resy:false},
+{id:30,name:"Cenote",t:"Restaurant",e:"☕",c:"American",p:"$",a:"East Austin",v:["Outdoor","Aesthetic"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.5,rv:2206,w:"~5m",cr:"Chill",h:"Mon-Tue 7am-4pm, Wed-Sun 7am-9pm",n:"Iconic East Austin cafe with a beautiful back patio.",ph:"(737) 415-1099",ad:"1405 E 7th St",resy:false},
+{id:31,name:"Cuantos Tacos",t:"Food Truck",e:"🫙",c:"Mexican",p:"$",a:"East Austin",v:["Outdoor","Lively"],d:["Vegetarian"],r:4.7,rv:1148,w:"~10m",cr:"Moderate",h:"Tue-Sat 11am-10pm",n:"Michelin-recognized. Mexico City-style tacos. Suadero is the move.",ph:"(512) 905-0533",ad:"1108 E 12th St",resy:false},
+{id:32,name:"T-Loc's Sonora",t:"Food Truck",e:"🌭",c:"Tex-Mex",p:"$",a:"North Austin",v:["Outdoor","Lively"],d:[],r:4.9,rv:825,w:"~5m",cr:"Chill",h:"Tue-Sun 11am-3pm",n:"Bacon-wrapped Sonoran hot dog. Won best hot dog nationally.",ph:"(512) 994-8982",ad:"5000 Burnet Rd",resy:false},
+{id:33,name:"Bird Bird Biscuit",t:"Food Truck",e:"🐦",c:"American",p:"$",a:"East Austin",v:["Outdoor","Lively"],d:["Vegetarian"],r:4.7,rv:2406,w:"~15m",cr:"Busy",h:"Mon-Sun 7:30am-2pm",n:"Best chicken biscuit in Austin. Order online - they sell out.",ph:"(512) 761-4922",ad:"2701 Manor Rd",resy:false},
+{id:34,name:"Counter Cafe",t:"Restaurant",e:"🍳",c:"American",p:"$$",a:"East Austin",v:["Cozy","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.4,rv:1478,w:"~10m",cr:"Moderate",h:"Daily 7am-3pm",n:"Classic East Austin diner. Best coffee in town.",ph:"(512) 351-9961",ad:"1914 E 6th St",resy:false},
+{id:35,name:"Snooze AM Eatery",t:"Restaurant",e:"☀️",c:"American",p:"$$",a:"East Austin",v:["Lively","Cozy"],d:["Vegetarian","Gluten-Free"],r:4.4,rv:1231,w:"~15m",cr:"Busy",h:"Daily 6:30am-2:30pm",n:"Creative breakfast classics. Pancake flights are the move.",ph:"(512) 886-1550",ad:"1109 E 5th St #180",resy:false},
+{id:36,name:"Flower Child",t:"Restaurant",e:"🌸",c:"American",p:"$$",a:"Downtown",v:["Cozy","Aesthetic"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.5,rv:1053,w:"~10m",cr:"Moderate",h:"Daily 11am-9pm",n:"Healthy bowls. Perfect for groups with mixed dietary needs.",ph:"(512) 777-4132",ad:"500 W 2nd St #133",resy:false},
+{id:37,name:"Kome Sushi Kitchen",t:"Restaurant",e:"🍱",c:"Japanese",p:"$$",a:"North Austin",v:["Cozy","Lively"],d:["Vegetarian","Gluten-Free"],r:4.5,rv:2744,w:"~15m",cr:"Moderate",h:"Mon-Fri 11am-2pm & 5-10pm, Sat-Sun 11am-10pm",n:"Neighborhood gem. Crunchy Dynamite roll is a crowd favorite.",ph:"(512) 712-5700",ad:"5301 Airport Blvd #100",resy:false},
+{id:38,name:"Musashino Sushi",t:"Restaurant",e:"🍣",c:"Japanese",p:"$$$",a:"North Loop",v:["Cozy","Romantic"],d:["Gluten-Free"],r:4.5,rv:709,w:"~30m",cr:"Busy",h:"Tue-Sat 5:30-9:30pm",n:"Hidden upstairs gem with enormous fresh portions.",ph:"(512) 795-8593",ad:"2905 San Gabriel St #200",resy:false},
+{id:39,name:"Thai Fresh",t:"Restaurant",e:"🌿",c:"Thai",p:"$$",a:"South Austin",v:["Outdoor","Cozy"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.2,rv:1503,w:"~10m",cr:"Moderate",h:"Daily 9am-9pm",n:"South Austin Thai with extensive GF options and great papaya salad.",ph:"(512) 494-6436",ad:"909 W Mary St",resy:false},
+{id:40,name:"1618 Asian Fusion",t:"Restaurant",e:"🍜",c:"Asian Fusion",p:"$$",a:"East Riverside",v:["Aesthetic","Lively"],d:["Vegetarian","Gluten-Free"],r:4.8,rv:5856,w:"~10m",cr:"Moderate",h:"Daily 10am-9:30pm",n:"Vietnamese, dim sum, pad thai all under one roof.",ph:"(737) 332-4609",ad:"1618 E Riverside Dr",resy:false},
+{id:41,name:"Sangam Chettinad",t:"Restaurant",e:"🍛",c:"Indian",p:"$$",a:"North Austin",v:["Cozy","Aesthetic"],d:["Vegetarian","Gluten-Free","Halal"],r:4.7,rv:18730,w:"~15m",cr:"Busy",h:"Daily 11:30am-2:30pm & 5:30-10pm",n:"Best South Indian in Austin. Weekend dosas are legendary.",ph:"(512) 770-1104",ad:"6001 W Parmer Ln #140",resy:false},
+{id:42,name:"Pho Phong Luu",t:"Restaurant",e:"🍲",c:"Vietnamese",p:"$",a:"North Austin",v:["Cozy","Lively"],d:["Gluten-Free"],r:4.8,rv:813,w:"~15m",cr:"Busy",h:"Mon-Tue & Fri 10am-8pm, Sat-Sun 10am-2:30pm",n:"Best pho broth in Austin. So rich you won't need sauces.",ph:"(512) 834-1736",ad:"11800 Dessau Rd #302",resy:false},
+{id:43,name:"Din Ho Chinese BBQ",t:"Restaurant",e:"🦆",c:"Chinese",p:"$$",a:"North Austin",v:["Lively","Cozy"],d:["Gluten-Free"],r:4.4,rv:2200,w:"~15m",cr:"Busy",h:"Mon & Wed-Sun 11am-9pm",n:"Authentic Hong Kong BBQ. Duck and chicken combo is the move.",ph:"(512) 832-8788",ad:"8557 Research Blvd #116",resy:false},
+{id:44,name:"Dan's Hamburgers",t:"Restaurant",e:"🍔",c:"American",p:"$",a:"North Austin",v:["Lively","Cozy"],d:["Vegetarian"],r:4.6,rv:3615,w:"~5m",cr:"Moderate",h:"Mon-Sat 6am-10pm, Sun 6am-5pm",n:"Austin original since the 60s. Handmade onion rings.",ph:"(512) 459-3239",ad:"5602 N Lamar Blvd",resy:false},
+{id:45,name:"North Italia (Domain)",t:"Restaurant",e:"🍝",c:"Italian",p:"$$",a:"The Domain",v:["Lively","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.3,rv:2964,w:"~20m",cr:"Busy",h:"Daily 11am-10pm",n:"Hot honey prosciutto pizza and truffle bread keep people coming back.",ph:"(512) 339-4400",ad:"11506 Century Oaks Terrace #124",resy:true},
+{id:46,name:"El Tacorrido",t:"Food Truck",e:"🌮",c:"Tex-Mex",p:"$",a:"South Austin",v:["Outdoor","Lively"],d:["Vegetarian"],r:4.3,rv:938,w:"~5m",cr:"Chill",h:"Daily 7am-12am",n:"Drive-thru taco window open until midnight.",ph:"(512) 912-1939",ad:"2316 S 1st St",resy:false},
+{id:47,name:"Peace Bakery & Deli",t:"Restaurant",e:"🥙",c:"Mediterranean",p:"$$",a:"North Austin",v:["Cozy","Outdoor"],d:["Vegetarian","Vegan ok","Halal","Gluten-Free"],r:4.7,rv:767,w:"~5m",cr:"Chill",h:"Daily 10:30am-8:30pm",n:"Generous Middle Eastern. Stuffed eggplant and baklava are unreal.",ph:"(512) 386-1152",ad:"11220 N Lamar Blvd B202",resy:false},
+{id:48,name:"Machi Sushi AYCE",t:"Restaurant",e:"🍱",c:"Japanese",p:"$$",a:"South Austin",v:["Lively","Cozy"],d:["Vegetarian"],r:4.6,rv:1711,w:"~15m",cr:"Busy",h:"Daily 11am-10pm",n:"All-you-can-eat sushi with robot delivery.",ph:"(512) 358-1117",ad:"2200 S I-35 Frontage Rd",resy:false},
+{id:49,name:"Valentina's Tex Mex",t:"Food Truck",e:"🌄",c:"Tex-Mex",p:"$",a:"South Austin",v:["Outdoor","Lively"],d:["Vegetarian"],r:4.8,rv:2100,w:"~10m",cr:"Moderate",h:"Wed-Mon 7am-3pm",n:"The Real Deal Holyfield breakfast taco. Worth the drive.",ph:"(512) 221-4248",ad:"11500 Menchaca Rd",resy:false},
+{id:50,name:"Micklethwait Craft BBQ",t:"Food Truck",e:"💨",c:"BBQ",p:"$$",a:"East Austin",v:["Outdoor","Lively"],d:[],r:4.7,rv:2600,w:"~20m",cr:"Moderate",h:"Wed-Sun 11am until sold out",n:"Craft BBQ trailer. Brisket and jalapeno cheese grits.",ph:"(512) 791-5961",ad:"1309 Rosewood Ave",resy:false},
+{id:51,name:"Paperboy",t:"Food Truck",e:"📰",c:"American",p:"$",a:"East Austin",v:["Outdoor","Aesthetic"],d:["Vegetarian"],r:4.6,rv:1900,w:"~10m",cr:"Moderate",h:"Daily 8am-2pm",n:"Best breakfast sandwich in Austin. Always worth the line.",ph:"(512) 522-5425",ad:"1203 E 11th St",resy:false},
+{id:52,name:"Sour Duck Market",t:"Restaurant",e:"🫕",c:"American",p:"$$",a:"East Austin",v:["Outdoor","Lively"],d:["Vegetarian","Vegan ok"],r:4.5,rv:2305,w:"~15m",cr:"Moderate",h:"Daily 9am-10pm",n:"Dog & kid-friendly. Wagyu smash burgers and house-baked bread.",ph:"(512) 394-5776",ad:"1814 E MLK Jr Blvd",resy:false},
+{id:53,name:"Upstairs at Caroline",t:"Restaurant",e:"🎱",c:"American",p:"$$",a:"Downtown",v:["Lively","Outdoor"],d:["Vegetarian"],r:4.9,rv:6551,w:"~10m",cr:"Busy",h:"Daily 11am-12am",n:"Rooftop bar with foosball, pool, fire pits. Great views.",ph:"(512) 982-6766",ad:"109 E 7th St",resy:false},
+{id:54,name:"Nido Rooftop",t:"Restaurant",e:"🏙️",c:"American",p:"$$$",a:"Riverside",v:["Romantic","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.5,rv:1461,w:"~20m",cr:"Moderate",h:"Daily 7am-10pm",n:"Stunning rooftop at the Loren Hotel. Panoramic Austin views.",ph:"(512) 580-1183",ad:"1211 W Riverside Dr",resy:true},
+{id:55,name:"Poeta",t:"Restaurant",e:"🍝",c:"Italian",p:"$$",a:"East Austin",v:["Cozy","Romantic"],d:["Vegetarian"],r:4.5,rv:328,w:"~10m",cr:"Chill",h:"Daily 9am-10pm",n:"Intimate Italian at East Austin Hotel. Carbonara is perfection.",ph:"(512) 364-0380",ad:"1108 E 6th St",resy:true},
+{id:56,name:"Hippie PicNik",t:"Food Truck",e:"🌿",c:"American",p:"$",a:"East Austin",v:["Outdoor","Aesthetic"],d:["Vegetarian"],r:5.0,rv:193,w:"~10m",cr:"Chill",h:"Tue-Sun 12-3pm & 7-10pm",n:"Backyard vibes, incredible bratwurst, hippie crunch wrap.",ph:"(580) 730-1098",ad:"1106 E 11th St",resy:false},
+{id:57,name:"Tyson's Tacos",t:"Food Truck",e:"🌮",c:"Tex-Mex",p:"$",a:"North Loop",v:["Outdoor","Lively"],d:["Vegetarian"],r:4.6,rv:1400,w:"~5m",cr:"Chill",h:"Daily 7am-3pm",n:"Cash only, no frills, legendary breakfast tacos.",ph:"N/A",ad:"4905 Airport Blvd",resy:false},
+{id:58,name:"ATX Cocina",t:"Restaurant",e:"🥂",c:"Mexican",p:"$$$",a:"Downtown",v:["Upscale","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.6,rv:1870,w:"~20m",cr:"Busy",h:"Mon-Thu 5-10pm, Fri-Sun 4-10pm",n:"Modern Mexican with handcrafted margaritas. Very photogenic.",ph:"(512) 263-2322",ad:"110 San Antonio St",resy:true},
+{id:59,name:"Juan in a Million",t:"Restaurant",e:"🥚",c:"Tex-Mex",p:"$",a:"East Austin",v:["Lively","Outdoor"],d:["Vegetarian"],r:4.6,rv:3800,w:"~15m",cr:"Busy",h:"Daily 7am-3pm",n:"The Don Juan breakfast taco. An Austin institution since 1981.",ph:"(512) 472-3872",ad:"2300 E Cesar Chavez St",resy:false},
+{id:60,name:"Honest Mary's",t:"Restaurant",e:"🥗",c:"American",p:"$",a:"East Austin",v:["Cozy","Outdoor"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.5,rv:112,w:"~5m",cr:"Chill",h:"Daily 10:30am-9:30pm",n:"Healthy bowls done right. Great honey chicken bowl.",ph:"(512) 375-3906",ad:"2021 Aldrich St",resy:false},
+{id:61,name:"Sapori Italian Roots",t:"Restaurant",e:"🍝",c:"Italian",p:"$$",a:"Downtown",v:["Cozy","Romantic"],d:["Vegetarian","Gluten-Free"],r:4.8,rv:774,w:"~10m",cr:"Moderate",h:"Tue-Sun 11am-10pm",n:"Handmade pasta and family warmth in the heart of downtown.",ph:"(737) 351-9271",ad:"800 Brazos St",resy:false},
+{id:62,name:"Geraldine's",t:"Restaurant",e:"🎶",c:"American",p:"$$$",a:"Downtown",v:["Romantic","Aesthetic"],d:["Vegetarian","Gluten-Free"],r:4.5,rv:1679,w:"~20m",cr:"Moderate",h:"Mon-Fri 7-11am & 5-11pm",n:"Live music, craft cocktails, flawlessly composed dishes.",ph:"(512) 476-4755",ad:"605 Davis St",resy:true},
+{id:63,name:"JewBoy Burgers",t:"Restaurant",e:"🍔",c:"American",p:"$$",a:"North Austin",v:["Lively","Cozy"],d:["Vegetarian"],r:4.7,rv:4236,w:"~15m",cr:"Moderate",h:"Tue-Sun 11am-10pm",n:"House-made pastrami burgers and smoked mayo. Legendary.",ph:"(512) 291-3358",ad:"5111 Airport Blvd",resy:false},
+{id:64,name:"Micklethwait Craft Meats",t:"Food Truck",e:"💨",c:"BBQ",p:"$$",a:"East Austin",v:["Outdoor","Lively"],d:[],r:4.7,rv:2600,w:"~20m",cr:"Moderate",h:"Wed-Sun 11am until sold out",n:"Craft BBQ from a trailer. Brisket and jalapeno cheese grits.",ph:"(512) 791-5961",ad:"1309 Rosewood Ave",resy:false},
+{id:65,name:"Honest Mary's Bowls",t:"Restaurant",e:"🥗",c:"American",p:"$",a:"North Austin",v:["Cozy","Outdoor"],d:["Vegetarian","Vegan ok","Gluten-Free"],r:4.5,rv:200,w:"~5m",cr:"Chill",h:"Daily 10:30am-9:30pm",n:"Feel-good healthy bowls. Great for every dietary need.",ph:"(512) 375-3906",ad:"2021 Aldrich St",resy:false},
+];
+
+function scoreR(r,members){
+  if(!members||!members.length)return{s:Math.round(r.r*10),blocked:false};
+  const n=members.length; let s=0;
+  const hard=[...new Set(members.flatMap(m=>m.hard||[]))];
+  for(const h of hard){
+    if(h==="Under $20"&&(r.p==="$$$"||r.p==="$$$$"))return{s:0,blocked:true};
+    if(h==="Vegan only"&&!r.d.some(x=>x.toLowerCase().includes("vegan")))return{s:0,blocked:true};
+    if(h==="Nut allergy"&&!r.d.some(x=>x.toLowerCase().includes("nut")))return{s:0,blocked:true};
+    if(h==="Gluten-Free"&&!r.d.includes("Gluten-Free"))return{s:0,blocked:true};
+    if(h==="Vegetarian"&&!r.d.some(x=>x.toLowerCase().includes("vegetarian")))return{s:0,blocked:true};
+    if(h==="Halal"&&!r.d.includes("Halal"))return{s:0,blocked:true};
+  }
+  const cm=members.filter(m=>(m.cuisines||[]).includes(r.c)).length;
+  s+=(cm/n)*40;
+  const pm=members.filter(m=>(m.prices||[]).length>0);
+  if(pm.length){const pk=pm.filter(m=>m.prices.includes(r.p)).length;s+=pk===0?-15:(pk/pm.length)*18;}
+  const vm=members.filter(m=>(m.vibes||[]).some(v=>r.v.includes(v))).length;
+  s+=(vm/n)*30; s+=r.r*2.5;
+  return{s:Math.round(Math.min(100,Math.max(0,s))),blocked:false};
+}
+
+const VIBES=["Aesthetic","Lively","Cozy","Outdoor","Upscale","Romantic"];
+const HARD=["Nut allergy","Vegan only","Gluten-Free","Under $20","Vegetarian","Dairy-Free","Halal"];
+const CUISINES=["Mexican","Japanese","Italian","BBQ","American","Indian","Mediterranean","Vegan","Tex-Mex","Latin Fusion","Chinese","Asian-BBQ","Vietnamese","Thai","Asian Fusion","Steakhouse"];
+
+let S={screen:"home",name:"",jc:"",code:"",vibes:[],cuisines:[],hard:[],prices:[],members:[],results:[],sel:null,showBook:false,err:"",copied:false,loading:false};
+let pollT=null;
+
+function mkCode(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="GRP-";for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+
+async function storeSave(code,data){
+  try{
+    const key="craveco_"+code;
+    localStorage.setItem(key,JSON.stringify(data));
+    return true;
+  }catch(e){return false;}
+}
+async function storeLoad(code){
+  try{
+    const key="craveco_"+code;
+    const v=localStorage.getItem(key);
+    return v?JSON.parse(v):null;
+  }catch(e){return null;}
+}
+
+function startPoll(){
+  if(pollT)clearInterval(pollT);
+  pollT=setInterval(async()=>{
+    if(S.screen!=="waiting"||!S.code)return;
+    const d=await storeLoad(S.code);
+    if(d&&JSON.stringify(d)!==JSON.stringify(S.members)){S.members=d;render();}
+  },3000);
+}
+
+async function startGroup(){
+  if(!S.name.trim())return;
+  S.loading=true;render();
+  const code=mkCode();
+  const me={name:S.name.trim(),vibes:[],cuisines:[],hard:[],prices:[],submitted:false};
+  await storeSave(code,[me]);
+  S.code=code;S.members=[me];S.loading=false;S.screen="vibe";render();
+}
+
+async function joinGroup(){
+  if(!S.name.trim()||!S.jc.trim()){S.err="Enter your name and group code.";render();return;}
+  S.err="Looking up group...";S.loading=true;render();
+  const code=S.jc.trim().toUpperCase();
+  const existing=await storeLoad(code);
+  if(!existing){
+    S.err="Group not found. Make sure the creator has already started the group, then try again.";
+    S.loading=false;render();return;
+  }
+  const already=existing.find(m=>m.name.toLowerCase()===S.name.trim().toLowerCase());
+  const updated=already?existing:[...existing,{name:S.name.trim(),vibes:[],cuisines:[],hard:[],prices:[],submitted:false}];
+  await storeSave(code,updated);
+  S.members=updated;S.code=code;S.err="";S.loading=false;S.screen="vibe";render();
+}
+
+async function submitPrefs(){
+  const me={name:S.name,vibes:S.vibes,cuisines:S.cuisines,hard:S.hard,prices:S.prices,submitted:true};
+  const latest=await storeLoad(S.code)||S.members;
+  let updated=latest.map(m=>m.name.toLowerCase()===S.name.toLowerCase()?me:m);
+  if(!updated.find(m=>m.name.toLowerCase()===S.name.toLowerCase()))updated=[...updated,me];
+  await storeSave(S.code,updated);
+  S.members=updated;S.screen="waiting";startPoll();render();
+}
+
+function getResults(){
+  const all=S.members.filter(m=>m.submitted);
+  const base=all.length>0?all:S.members;
+  const scored=RESTS.map(r=>({...r,...scoreR(r,base)})).filter(r=>!r.blocked).sort((a,b)=>b.s-a.s).slice(0,10);
+  S.results=scored;S.screen="matches";render();
+}
+
+function copyCode(){
+  navigator.clipboard?.writeText(S.code).catch(()=>{});
+  S.copied=true;render();setTimeout(()=>{S.copied=false;render();},2000);
+}
+
+function tog(arr,v){return arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];}
+
+function av(name,bg="#2D5A42"){return`<div class="av" style="background:${bg}">${(name||"?").slice(0,2).toUpperCase()}</div>`;}
+
+function render(){
+  const root=document.getElementById("root");
+  const sub=S.members.filter(m=>m.submitted).length;
+  const tot=S.members.length;
+
+  if(S.screen==="home"){root.innerHTML=`
+<div style="background:#1B3A2D;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px">
+<div style="width:100%;max-width:360px">
+  <div style="text-align:center;margin-bottom:36px">
+    <div style="font-size:38px;margin-bottom:8px">🍽️</div>
+    <h1 style="font-size:38px;font-weight:900;color:#fff;margin:0 0 4px;letter-spacing:-2px">CraveCo.</h1>
+    <p style="color:#6FCF97;font-size:13px;font-style:italic;margin:0 0 4px">Gather. Feast. Repeat.</p>
+    <p style="color:rgba(255,255,255,0.3);font-size:12px;margin:0">65 real Austin spots · group-first matching</p>
+  </div>
+  <p style="color:rgba(255,255,255,0.45);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px">Your Name</p>
+  <input id="nm" value="${S.name}" oninput="S.name=this.value" placeholder="Enter your name" style="width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:16px;outline:none;box-sizing:border-box;margin-bottom:12px">
+  <button onclick="startGroup()" style="width:100%;padding:14px 0;border-radius:14px;border:none;background:#4CAF7D;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:14px">${S.loading?"Creating...":"+ Start a group plan"}</button>
+  <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.3);font-size:12px;margin-bottom:12px"><div style="flex:1;height:1px;background:rgba(255,255,255,0.1)"></div>or join with a code<div style="flex:1;height:1px;background:rgba(255,255,255,0.1)"></div></div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+    <input id="jc" value="${S.jc}" oninput="S.jc=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');S.err=''" placeholder="GRP-XXXX" maxlength="8" style="flex:1;padding:13px;border-radius:12px;border:1.5px solid ${S.err&&S.err!=="Looking up group..."?"rgba(220,80,80,0.6)":"rgba(255,255,255,0.15)"};background:rgba(255,255,255,0.08);color:#fff;font-size:15px;outline:none;letter-spacing:2px;text-align:center">
+    <button onclick="joinGroup()" style="padding:13px 18px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.25);background:transparent;color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap">${S.loading?"...":"Join →"}</button>
+  </div>
+  ${S.err?`<p style="color:${S.err==="Looking up group..."?"#6FCF97":"#FF8080"};font-size:12px;margin:4px 0 0;text-align:center">${S.err}</p>`:""}
+  <div style="margin-top:28px;background:rgba(255,255,255,0.06);border-radius:12px;padding:14px 16px;font-size:12px;color:rgba(255,255,255,0.4);line-height:1.7;border:1px solid rgba(255,255,255,0.08)">
+    <strong style="color:rgba(255,255,255,0.6)">How group joining works:</strong><br>
+    1. Creator taps "Start a group plan" — gets a code<br>
+    2. Share the code with friends<br>
+    3. Friends enter the code here on the <strong style="color:rgba(255,255,255,0.6)">same device or browser</strong><br>
+    4. Everyone submits picks → see top 10 together
+  </div>
+</div>
+</div>`;}
+
+  else if(S.screen==="vibe"){root.innerHTML=`
+<div style="min-height:600px">
+  <div class="dh">
+    <h2 style="color:#fff;font-size:24px;font-weight:900;margin:0 0 4px">Your vibe check</h2>
+    <p style="color:#6FCF97;font-size:13px;margin:0">Hi ${S.name} · Code: <strong style="letter-spacing:2px">${S.code}</strong></p>
+  </div>
+  <div class="lbody">
+    <div style="background:#FDF0F0;border:1px solid #F5C6C6;border-radius:14px;padding:14px;margin-bottom:18px">
+      <p style="color:#D94F4F;font-size:12px;font-weight:700;margin:0 0 10px">⚠ Hard requirements — always honored</p>
+      <div>${HARD.map(h=>`<button class="hbtn${S.hard.includes(h)?" on":""}" onclick="S.hard=tog(S.hard,'${h}');render()">${h}</button>`).join("")}</div>
+    </div>
+    <p class="lbl">Budget</p>
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      ${[["$","Under $15"],["$$","$15-30"],["$$$","$30-50"],["$$$$","Splurge"]].map(([v,l])=>`<button class="pbtn${S.prices.includes(v)?" on":""}" onclick="S.prices=tog(S.prices,'${v}');render()"><div style="font-weight:800;font-size:15px">${v}</div><div style="font-size:10px;margin-top:2px;opacity:0.7">${l}</div></button>`).join("")}
+    </div>
+    <p class="lbl">Tonight's vibe</p>
+    <div style="margin-bottom:18px">${VIBES.map(v=>`<button class="chip${S.vibes.includes(v)?" on":""}" onclick="S.vibes=tog(S.vibes,'${v}');render()">${v}</button>`).join("")}</div>
+    <p class="lbl">Cuisine craving</p>
+    <div style="margin-bottom:22px">${CUISINES.map(c=>`<button class="chip${S.cuisines.includes(c)?" on":""}" onclick="S.cuisines=tog(S.cuisines,'${c}');render()">${c}</button>`).join("")}</div>
+    <button class="prim" onclick="submitPrefs()">Submit my picks →</button>
+    <div style="text-align:center;margin-top:10px"><button onclick="submitPrefs()" style="background:none;border:none;color:#7A9485;font-size:12px;cursor:pointer">Skip — just show me results</button></div>
+  </div>
+</div>`;}
+
+  else if(S.screen==="waiting"){root.innerHTML=`
+<div style="min-height:600px">
+  <div class="dh" style="text-align:center">
+    <h2 style="color:#fff;font-size:24px;font-weight:900;margin:0 0 6px">Waiting on the crew</h2>
+    <p style="color:#6FCF97;font-size:13px;margin:0 0 18px">Share this code — friends open CraveCo and join</p>
+    <div style="background:rgba(255,255,255,0.1);border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div><div style="color:rgba(255,255,255,0.45);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">Group Code</div><div style="color:#fff;font-size:28px;font-weight:900;letter-spacing:4px">${S.code}</div></div>
+      <button onclick="copyCode()" style="background:${S.copied?"#2D5A42":"#4CAF7D"};border:none;color:#fff;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s">${S.copied?"Copied ✓":"Copy"}</button>
+    </div>
+    <p style="color:rgba(255,255,255,0.28);font-size:11px;margin:0">Friends join on <strong style="color:rgba(255,255,255,0.5)">the same device/browser</strong> · refreshes every 3s</p>
+  </div>
+  <div class="lbody">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span class="lbl" style="margin:0">Group Responses</span>
+      <span style="font-size:13px;color:#4CAF7D;font-weight:700">${sub}/${tot} submitted</span>
+    </div>
+    <div style="margin-bottom:18px">
+      ${S.members.map(m=>`<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+        ${av(m.name,m.submitted?"#2D5A42":"#B8CEC5")}
+        <div style="flex:1"><div style="font-weight:700;color:#1B3A2D;font-size:14px">${m.name}${m.name===S.name?" (you)":""}</div>
+        ${m.submitted?`<div style="color:#7A9485;font-size:12px">${[...(m.cuisines||[]),...(m.vibes||[])].slice(0,3).join(" · ")||"Submitted"}</div>`:`<div style="color:#B8CEC5;font-size:12px">Waiting...</div>`}</div>
+        ${m.submitted?`<div style="width:24px;height:24px;border-radius:50%;background:#4CAF7D;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">✓</div>`:`<div style="width:24px;height:24px;border-radius:50%;border:2px solid #B8CEC5"></div>`}
+      </div>`).join("")}
+    </div>
+    <div style="height:6px;background:#E0EDE7;border-radius:3px;margin-bottom:6px;overflow:hidden">
+      <div style="width:${tot>0?(sub/tot)*100:0}%;height:100%;background:#4CAF7D;border-radius:3px;transition:width 0.4s"></div>
+    </div>
+    <p style="font-size:11px;color:#7A9485;text-align:center;margin:0 0 14px">Auto-refreshes every 3s</p>
+    <button class="prim" style="margin-top:0" onclick="getResults()">${sub>=tot&&tot>0?"See our top 10 →":`See top 10 now (${sub} responded) →`}</button>
+  </div>
+</div>`;}
+
+  else if(S.screen==="matches"){root.innerHTML=`
+<div style="min-height:600px">
+  <div class="dh">
+    <button class="bk" onclick="S.screen='waiting';render()">← Back</button>
+    <h2 style="color:#fff;font-size:24px;font-weight:900;margin:0 0 4px">Your Top 10 Picks 🎯</h2>
+    <p style="color:#6FCF97;font-size:13px;margin:0">Based on ${sub} of ${tot} responses · 65 restaurants scored</p>
+  </div>
+  <div class="lbody">
+    ${S.results.map((r,i)=>`
+    <div class="card" style="cursor:pointer;position:relative;background:${i===0?"#1B3A2D":"#fff"}" onclick="S.sel=${r.id};S.showBook=false;S.screen='detail';render()">
+      ${i===0?`<div style="position:absolute;top:-1px;right:-1px;background:#4CAF7D;color:#fff;font-size:10px;font-weight:800;padding:5px 12px;border-radius:0 14px 0 10px">#1 BEST</div>`:`<div style="position:absolute;top:12px;right:12px;background:${i===1?"#C8C8C8":i===2?"#C8845A":"#E6F4ED"};color:${i<3?"#fff":"#1B5E3A"};border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700">#${i+1}</div>`}
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:${i===0?32:24}px;flex-shrink:0">${r.e}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+            <h3 style="color:${i===0?"#fff":"#1B3A2D"};font-size:${i===0?18:15}px;font-weight:800;margin:0;padding-right:${i===0?0:44}px">${r.name}</h3>
+            <div style="flex-shrink:0;text-align:right"><div style="font-weight:900;font-size:${i===0?17:14}px;color:${i===0?"#6FCF97":"#4CAF7D"}">${r.s}%</div><div style="font-size:10px;color:${i===0?"rgba(255,255,255,0.35)":"#B8CEC5"}">match</div></div>
+          </div>
+          <div style="color:${i===0?"rgba(255,255,255,0.5)":"#7A9485"};font-size:12px;margin-bottom:6px">${r.t==="Food Truck"?"🚚":"🍽"} ${r.c} · ${r.p} · ${r.a} · ⭐${r.r}</div>
+          <div style="margin-bottom:${i===0?8:0}px">${r.v.slice(0,2).map(v=>`<span class="tag" style="${i===0?"background:rgba(255,255,255,0.12);color:#C8F0D0":""}">${v}</span>`).join("")}${r.d.slice(0,1).map(d=>`<span class="tagy" style="${i===0?"background:rgba(255,255,255,0.1);color:#F0E090":""}">${d}</span>`).join("")}</div>
+          ${i===0?`<p style="color:rgba(255,255,255,0.6);font-size:12px;font-style:italic;margin:6px 0 10px;line-height:1.5">${r.n}</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[[r.w,"wait"],[r.cr,"crowd"],[r.h.split(",")[0],"hours"]].map(([v,s])=>`<div style="background:rgba(255,255,255,0.1);border-radius:8px;padding:7px;text-align:center"><div style="color:#fff;font-weight:700;font-size:11px">${v}</div><div style="color:rgba(255,255,255,0.38);font-size:10px">${s}</div></div>`).join("")}</div>`:""}
+        </div>
+      </div>
+    </div>`).join("")}
+    ${S.results.length===0?`<div style="text-align:center;padding:40px;color:#7A9485">No matches found. Try relaxing your hard requirements.</div>`:""}
+  </div>
+</div>`;}
+
+  else if(S.screen==="detail"&&S.sel){
+    const r=RESTS.find(x=>x.id===S.sel);
+    const sc=(S.results.find(x=>x.id===r.id)||{s:"?"}).s;
+    root.innerHTML=`
+<div style="min-height:600px">
+  <div class="dh">
+    <button class="bk" onclick="S.screen='matches';render()">← All matches</button>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div><div style="font-size:10px;color:#6FCF97;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">${r.t}</div>
+      <h2 style="color:#fff;font-size:22px;font-weight:900;margin:0 0 3px">${r.e} ${r.name}</h2>
+      <p style="color:rgba(255,255,255,0.45);font-size:12px;margin:0">${r.c} · ${r.p} · ${r.a}</p></div>
+      <div style="background:#4CAF7D;color:#fff;border-radius:12px;padding:8px 14px;text-align:center;flex-shrink:0"><div style="font-weight:900;font-size:20px">${sc}%</div><div style="font-size:10px;opacity:0.8">match</div></div>
+    </div>
+  </div>
+  <div class="lbody">
+    <div class="card"><p style="color:#1B3A2D;font-size:13px;font-style:italic;margin:0 0 6px;line-height:1.6">"${r.n}"</p><p style="color:#7A9485;font-size:11px;margin:0">⭐ ${r.r} · ${r.rv.toLocaleString()} Google reviews</p></div>
+    <div style="margin-bottom:14px">${r.v.map(v=>`<span class="tag">${v}</span>`).join("")}${r.d.map(d=>`<span class="tagy">${d}</span>`).join("")}</div>
+    <div class="card"><p class="lbl">Right now</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:${r.ad?10:0}px">
+        ${[[r.w,"wait"],[r.cr,"crowd"],[r.h.split(",")[0],"hours"]].map(([v,s])=>`<div style="text-align:center"><div style="font-weight:800;color:#1B3A2D;font-size:13px;margin-bottom:2px">${v}</div><div style="color:#7A9485;font-size:10px;text-transform:uppercase;letter-spacing:1px">${s}</div></div>`).join("")}
+      </div>
+    </div>
+    <button onclick="S.showBook=!S.showBook;render()" style="width:100%;padding:14px 0;border-radius:14px;border:none;background:#1B3A2D;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:${S.showBook?0:10}px">
+      ${r.resy?"📅 Reserve a Table":"📞 Contact & Directions"} ${S.showBook?"↑":"↓"}
+    </button>
+    ${S.showBook?`<div style="background:#fff;border-radius:0 0 14px 14px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:10px">
+      ${[["📍","Address",r.ad,`https://maps.google.com/?q=${encodeURIComponent(r.ad+", Austin TX")}`],["📞","Phone",r.ph,r.ph!=="N/A"?`tel:${r.ph}`:null],["🕐","Hours",r.h,null]].map(([ico,lbl,val,href])=>`
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid #F4F1EA;margin-bottom:12px">
+        <div style="width:32px;height:32px;border-radius:50%;background:#E6F4ED;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${ico}</div>
+        <div><div style="font-size:11px;color:#7A9485;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">${lbl}</div>
+        ${href?`<a href="${href}" target="_blank" style="font-weight:700;color:#1B3A2D;font-size:13px;text-decoration:none">${val}</a>${ico==="📍"?`<br><a href="${href}" target="_blank" style="color:#4CAF7D;font-size:12px;font-weight:600;text-decoration:none">Open in Maps →</a>`:""}`:`<div style="font-weight:600;color:#1B3A2D;font-size:13px">${val}</div>`}
+        </div>
+      </div>`).join("")}
+      ${r.resy?`<a href="https://resy.com/cities/aus?query=${encodeURIComponent(r.name)}" target="_blank" style="display:block;width:100%;padding:13px 0;border-radius:12px;background:#4CAF7D;color:#fff;font-size:14px;font-weight:700;text-align:center;text-decoration:none">Book on Resy →</a>`:""}
+    </div>`:""}
+    <button class="outline" onclick="S.screen='bill';window._bp=null;render()">Split the bill 💸</button>
+  </div>
+</div>`;}
+
+  else if(S.screen==="bill"){
+    if(!window._bp)window._bp=S.members.length>0?S.members.map(m=>({name:m.name,items:[{d:"",a:""}]})):[{name:S.name||"You",items:[{d:"",a:""}]}];
+    if(!window._tp)window._tp=20;
+    const pp=window._bp,tp=window._tp;
+    const pSub=p=>p.items.reduce((s,i)=>s+(parseFloat(i.a)||0),0);
+    const gS=pp.reduce((s,p)=>s+pSub(p),0);
+    const gTax=gS*0.0825,gTip=gS*(tp/100),gTot=gS+gTax+gTip;
+    const pTot=p=>{const s=pSub(p);if(gS===0)return 0;const x=s/gS;return s+gTax*x+gTip*x;};
+    root.innerHTML=`
+<div style="min-height:600px">
+  <div class="dh">
+    <button class="bk" onclick="S.screen='detail';window._bp=null;window._tp=null;render()">← Back</button>
+    <h2 style="color:#fff;font-size:22px;font-weight:900;margin:0 0 3px">${(RESTS.find(x=>x.id===S.sel)||{name:"Split the Bill"}).name}</h2>
+    <p style="color:#6FCF97;font-size:12px;margin:0">Enter what each person ordered</p>
+  </div>
+  <div class="lbody">
+    ${pp.map((p,pi)=>`<div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        ${av(p.name||"?")}
+        <input value="${p.name}" oninput="window._bp[${pi}].name=this.value;render()" placeholder="Name" style="flex:1;border:none;border-bottom:1.5px solid #B8CEC5;background:transparent;font-size:15px;font-weight:700;color:#1B3A2D;outline:none;padding:4px 0">
+        <span style="color:#4CAF7D;font-weight:800;font-size:14px">$${pTot(p).toFixed(2)}</span>
+      </div>
+      ${p.items.map((item,ii)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <input value="${item.d}" oninput="window._bp[${pi}].items[${ii}].d=this.value" placeholder="Item (e.g. Tacos)" style="flex:1;border:none;border-bottom:1px solid #B8CEC5;background:transparent;font-size:13px;color:#1B3A2D;outline:none;padding:6px 0">
+        <span style="color:#7A9485;font-size:13px">$</span>
+        <input type="number" value="${item.a}" oninput="window._bp[${pi}].items[${ii}].a=this.value;render()" placeholder="0.00" style="width:60px;border:none;border-bottom:1px solid #B8CEC5;background:transparent;font-size:13px;color:#1B3A2D;outline:none;padding:6px 0;text-align:right">
+        ${p.items.length>1?`<button onclick="window._bp[${pi}].items.splice(${ii},1);render()" style="background:none;border:none;color:#B8CEC5;font-size:17px;cursor:pointer;padding:0">×</button>`:""}
+      </div>`).join("")}
+      <button onclick="window._bp[${pi}].items.push({d:'',a:''});render()" style="background:none;border:none;color:#4CAF7D;font-size:12px;font-weight:700;cursor:pointer;margin-top:4px;padding:0">+ Add item</button>
+    </div>`).join("")}
+    <button onclick="window._bp.push({name:'',items:[{d:'',a:''}]});render()" style="width:100%;padding:12px 0;border-radius:14px;border:1.5px dashed #B8CEC5;background:transparent;color:#7A9485;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px">+ Add person</button>
+    <div class="card"><p class="lbl">Tip</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+        ${[15,18,20,25].map(p=>`<button onclick="window._tp=${p};render()" style="padding:10px 0;border-radius:10px;border:1.5px solid ${tp===p?"#1B3A2D":"#B8CEC5"};background:${tp===p?"#1B3A2D":"transparent"};color:${tp===p?"#fff":"#7A9485"};font-size:14px;font-weight:700;cursor:pointer">${p}%</button>`).join("")}
+      </div>
+    </div>
+    <div class="card">
+      ${[["Subtotal",`$${gS.toFixed(2)}`],["Tax (8.25%)",`$${gTax.toFixed(2)}`],[`Tip (${tp}%)`,`$${gTip.toFixed(2)}`]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F4F1EA"><span style="color:#7A9485;font-size:14px">${l}</span><span style="color:#1B3A2D;font-size:14px;font-weight:600">${v}</span></div>`).join("")}
+      <div style="display:flex;justify-content:space-between;padding-top:12px"><span style="color:#1B3A2D;font-size:17px;font-weight:900">Total</span><span style="color:#1B3A2D;font-size:17px;font-weight:900">$${gTot.toFixed(2)}</span></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="outline" style="flex:1;margin:0" onclick="try{navigator.clipboard.writeText(window._bp.map(p=>p.name+': $'+((s=>{ if(${gS}===0)return 0;const x=s/${gS};return s+${gTax}*x+${gTip}*x;})(p.items.reduce((s,i)=>s+(parseFloat(i.a)||0),0))).toFixed(2)).join('\\n')+'\\nTotal: $${gTot.toFixed(2)}')}catch(e){}">Copy amounts</button>
+      <button class="outline" style="flex:1;margin:0">Venmo request</button>
+    </div>
+    <button class="prim" onclick="S={...S,screen:'home',name:'',members:[],results:[],sel:null,code:'',jc:'',err:''};window._bp=null;window._tp=null;render()">Done ✓</button>
+  </div>
+</div>`;}
+}
+
+render();
+</script>
